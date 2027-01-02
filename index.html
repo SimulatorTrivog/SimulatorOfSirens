@@ -1580,7 +1580,8 @@ function draw() {
     line(curve(i && a.length ? [plan.pts[i - 1].at(-1), ...a] : a, plan.type == "mig" ? "mig" : plan.type), i ? "#f0953a" : "#ff6e6e");
     a.forEach((p) => dot(p, i ? "#f0953a" : "#ff6e6e"));
   });
-  if (cfg.routes) for (const t of list) line([t.pos, ...t.route], "#ff6e6e");
+  const vk = V.x + "," + V.y + "," + V.k; if (vk !== window.vk_) { window.vk_ = vk; window.mvT = performance.now(); }
+    if (cfg.routes && performance.now() - (window.mvT || 0) > 250) { x.save(); x.lineWidth = 1 / V.k; x.globalAlpha = 0.45; for (const t of list) line([t.pos, ...t.route], "#ff6e6e"); x.restore(); }
   if (sel) line([sel.pos, ...sel.route], "#fff");
   x.setLineDash([]);
   const now = performance.now();
@@ -2143,6 +2144,7 @@ requestAnimationFrame(loop);
       O.push({ n, p: rs[0], c });
     }
     for (const [n, a, b, z] of g.c) C.push({ n, p: [a, b], z });
+    if (k != "us") for (const [n, lo, la] of [["Рязанський",39.74,54.63],["Московський",37.8,55.65],["Киришський",32.05,59.45],["Ярославський",39.87,57.5],["Нижньогородський",44.1,56.11],["Волгоградський",44.5,48.5],["Саратовський",45.95,51.5],["Самарський",50.2,53.1],["Сизранський",48.45,53.15],["Туапсинський",39.08,44.1],["Ільський",38.57,44.84],["Астраханський",48.05,46.6]]) C.push({ n: "🛢 " + n + " НПЗ", p: [13.794 * lo + 0.978 * la - 1.16, -0.563 * lo - 27.172 * la + 1991.14], z: 1, npz: 1 });
     if (k == "us") {
       Object.assign(PICKS, { sha: ["sha", "fp1", "lyu"], rea: ["g4", "g5", "pal"], bal: ["fp7", "fp9", "sps", "isk", "kn24"], rak: ["x101", "x22", "x32", "kal", "fla"] });
       T.sha[0] = "Герань-2";
@@ -5077,7 +5079,7 @@ body:has(#rad button) :is(#tm,#plus,#info){display:none!important}
       }
       const d = F ? F.pos : [30.52, 50.45];
       window.m3names = () => (map == null ? void 0 : map.getLayer("names")) && map.setFilter("names", nameFilter2());
-      map = new maplibregl.Map({ container: "f3m", style: style2(), center: d, zoom: 15, pitch: 70, maxPitch: 85, interactive: false, centerClampedToGround: false, transformRequest: (url) => ({ url: url.replace(/^https:/, "game:") }), attributionControl: { compact: true }, pixelRatio: Math.min(devicePixelRatio, 2.25) });
+      map = new maplibregl.Map({ container: "f3m", style: style2(), center: d, zoom: 15, pitch: 70, maxPitch: 85, pixelRatio: Math.min(1.25, window.devicePixelRatio || 1), interactive: false, centerClampedToGround: false, transformRequest: (url) => ({ url: url.replace(/^https:/, "game:") }), attributionControl: { compact: true }, pixelRatio: Math.min(devicePixelRatio, 2.25) });
       map.on("error", (e) => {
         const m2 = String(e.error && e.error.message || "");
         if (/fetch|AJAX|load/i.test(m2) && F) F.nonet = true;
@@ -5102,7 +5104,7 @@ body:has(#rad button) :is(#tm,#plus,#info){display:none!important}
     }));
   }, sky2 = function() {
     const n = document.body.classList.contains("night");
-    map.setSky({ "sky-color": n ? "#040818" : "#6f97c6", "horizon-color": n ? "#2a3a68" : "#f2d3b4", "fog-color": n ? "#10182c" : "#d9bfa6", "sky-horizon-blend": 0.7, "horizon-fog-blend": 0.6, "fog-ground-blend": 0.96 });
+    map.setSky({ "sky-color": n ? "#030617" : "#3f7fd0", "horizon-color": n ? "#344a86" : "#ffd9a8", "fog-color": n ? "#10182c" : "#d9bfa6", "sky-horizon-blend": 0.7, "horizon-fog-blend": 0.6, "fog-ground-blend": 0.96 });
     q("f3m").style.filter = "none";
     if (map.getLayer("sat")) {
       map.setPaintProperty("sat", "raster-brightness-max", n ? 0.36 : 1);
@@ -5910,6 +5912,7 @@ body:has(#rad button) :is(#tm,#plus,#info){display:none!important}
     (_a = map == null ? void 0 : map.setPixelRatio) == null ? void 0 : _a.call(map, 1);
   } };
   window.fly3d = (t) => {
+    traffic2 = clouds2 = function() {};
     G3 = geo();
     setTimeout(() => setFast(2));
     q("f3s").innerHTML = '<option value="">Курс на…</option>' + C.map((c, i) => [c.n, i]).sort((a, b) => a[0].localeCompare(b[0], "uk")).map(([n, i]) => `<option value="${i}">${n}</option>`).join("");
@@ -6152,7 +6155,7 @@ body:has(#rad button) :is(#tm,#plus,#info){display:none!important}
 #f3 #f3mm{width:124px;height:124px;border-radius:50%;border:3px solid #eaa51c;right:10px}
 #f3st{bottom:64%}#f3st::after{content:'';position:absolute;left:52%;top:22%;width:30px;height:30px;border-radius:50%;background:radial-gradient(circle at 38% 36%,#fff,#d9deea 60%,#aab2c6);box-shadow:0 0 26px 10px #cfdcff55}
 #f3fog,#f3fl{position:absolute;inset:0;pointer-events:none;z-index:1}#f3fog{background:radial-gradient(circle,#dfe4ec99,#cdd4e0);opacity:0}body.night #f3fog{filter:brightness(.55)}
-#f3fl{z-index:4;background:radial-gradient(circle,#fff,#ffb23c 35%,#ff5a0000 75%);animation:f3fl .9s ease-out forwards}@keyframes f3fl{to{opacity:0;transform:scale(1.6)}}
+#f3fl{z-index:4;background:radial-gradient(circle,#fff,#ffb23c 35%,#ff5a0000 75%);animation:f3fl .9s ease-out forwards}@keyframes f3fl{to{opacity:0;transform:scale(1.6)}}#f3ban,#f3info #f3h,#f3ic{display:none!important}#f3::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:1;box-shadow:inset 0 0 120px 30px #0009}#f3top button,#f3bot button{backdrop-filter:none!important;opacity:.85}
 .tg{width:56px;white-space:nowrap}.tg i{background:#c8242c}.tg.tgl i,.tg.tgr i{position:relative}.tg.tgl i::before,.tg.tgr i::before{content:'';position:absolute;top:11px;border:7px solid #0000}.tg.tgl i::before{right:100%;border-right-color:#fff}.tg.tgr i::before{left:100%;border-left-color:#fff}`;
     document.head.append(st);
     el.insertAdjacentHTML("beforeend", '<div id="f3top"><button aria-label="Вийти">✕</button><button aria-label="Камера">◉</button><button aria-label="Мітки">#</button><button aria-label="Якість ефектів">*</button><button aria-label="Звук">♪</button></div><div id="f3info"></div><div id="f3bot"><button aria-label="Повільніше">−<small>км/год</small></button><div id="f3tm"></div><button aria-label="Швидше">+<small>км/год</small></button></div>');
@@ -12262,7 +12265,7 @@ setTimeout(() => {
 <script>"use strict";
 {
   let snow = function(ms) {
-    const W = c.width = innerWidth, H = c.height = innerHeight, s = ms / 1e3;
+    const W = innerWidth, H = innerHeight; if (c.width != W || c.height != H) { c.width = W; c.height = H; } x.clearRect(0, 0, W, H); c.t = (c.t || 0) + Math.min(0.1, (ms - (c.last || ms)) / 1e3); c.last = ms; const s = c.t;
     x.fillStyle = "#ffffffa0";
     for (const [a, b, r, v] of F) {
       x.beginPath();
@@ -13699,7 +13702,8 @@ body.hdon #satBtn{display:none!important}
     }
     window.SAT = true;
     const d = devicePixelRatio, W = c.width, H = c.height, k = [V.x | 0, V.y | 0, V.k.toFixed(4), W, H].join();
-    if (k != key) {
+    if (k != key && (!lay.v || lay.width != W || lay.height != H || performance.now() - lay.v.t > 200)) {
+      lay.v = { x: V.x, y: V.y, k: V.k, t: performance.now() };
       key = k;
       lay.width = W;
       lay.height = H;
@@ -13767,7 +13771,7 @@ body.hdon #satBtn{display:none!important}
     }
     x.save();
     x.setTransform(1, 0, 0, 1, 0, 0);
-    x.drawImage(lay, 0, 0);
+    const q = V.k / lay.v.k; x.fillStyle = "#141920"; x.fillRect(0, 0, W, H); x.drawImage(lay, d * (V.x - lay.v.x * q), d * (V.y - lay.v.y * q), W * q, H * q);
     x.restore();
   };
   const b = document.createElement("button");
